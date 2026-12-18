@@ -5,3 +5,11 @@ testcontainers==4.15.*
 packaging
 behave==1.3.*
 vcrpy==8.*
+# Deployagram packages, published on PyPI
+deployagram-environment==0.1.0
+deployagram-kafka==0.1.0
+deployagram-confluent-kafka==0.1.0
+deployagram-vcrpy==0.1.0
+deployagram-behave==0.1.0
+deployagram-core==0.1.0
+deployagram-logger-client==0.1.0

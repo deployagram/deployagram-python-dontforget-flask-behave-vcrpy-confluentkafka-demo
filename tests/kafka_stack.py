@@ -8,6 +8,8 @@ from testcontainers.core.container import DockerContainer
 from testcontainers.core.network import Network
 
 KAFKA_IMAGE = "confluentinc/cp-kafka:7.6.1"
+# The Kafka address on the test network. The Collector, which is on that network, uses it.
+KAFKA_NETWORK_BROKER = "kafka:9092"
 REGISTRY_IMAGE = "confluentinc/cp-schema-registry:7.6.1"
 REGISTRY_PORT = 8081
 

@@ -33,11 +33,11 @@ dontforget/
     main.py       runs DontForget: the consumer and the Flask host
 features/
     suggestion_email.feature   the scenario, in Gherkin
-    environment.py             starts Kafka for the run, and the VCR cassette and session for each scenario
+    environment.py             starts the Collector and Kafka for the run, and the VCR cassette and session for each scenario
     steps/suggestion_steps.py  the given, when and then steps
 tests/
     cassettes/suggestion_email.yaml   the Emailer's recorded answer
-    kafka_stack.py                    the Testcontainers set-up for Kafka and the Schema Registry
+    kafka_stack.py                    the Testcontainers set-up for Kafka and the Schema Registry, on a network of its own
     support.py                        the test data, and the publisher that writes the suggestion as Avro
 schemas/dont_forget_message.avsc      the Avro schema of the message on the topic
 ```
@@ -67,6 +67,26 @@ start the Emailer demo on port 9001 and run:
 ```bash
 DONTFORGET_VCR_RECORD_MODE=once .venv/bin/python -m behave
 ```
+
+## Deployagram
+
+The tests are instrumented with Deployagram. The calls are recorded on the Collector:
+
+| Call | How it is recorded |
+|---|---|
+| Kafka → DontForget (the consumed message) | `deployagram-confluent-kafka` `RecordingConsumer` records each message as it is read, before DontForget handles it |
+| DontForget → Emailer (the HTTP call) | `deployagram-vcrpy` `RecordingVcr` records each call from a response hook on the `requests` session, in both record and replay mode |
+
+* `features/environment.py` starts the Collector in Kafka runtime mode, then Kafka and the Schema Registry on a Docker network, and
+  attaches the Collector to that network. If one Collector is already running, the run uses it, and it must be in runtime mode.
+* There is no Proxy, so the run does not start one. The Emailer is named `ORG_ctm_01m2zttafctbr81r36aem7z8qw:Emailer`.
+* Each scenario's end is marked as `DontForget.<scenario name>` (`deployagram-behave`).
+* `.github/workflows/prod-release.yml` starts a Collector before the build, marks the test run complete, runs the contract query, flushes the
+  run to Deployagram Cloud, and runs the contract check.
+
+To run the tests with Deployagram, copy the `.env` and `.deployagram` files into this folder. Neither is checked in.
+
+The `deployagram-*` packages (`deployagram-environment`, `deployagram-kafka`, `deployagram-confluent-kafka`, `deployagram-vcrpy`, `deployagram-behave`, `deployagram-core`, `deployagram-logger-client`) are pinned in `requirements.txt`, so `pip install -r requirements.txt` installs them from PyPI.
 
 ## License Files
 

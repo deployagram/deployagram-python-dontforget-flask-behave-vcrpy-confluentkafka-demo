@@ -12,6 +12,9 @@ from confluent_kafka.serialization import MessageField, SerializationContext
 TOPIC = "ORG_ctm_01m1j08sx96792d2tysabvyadp__COLON__SuppliedSuggestionsTopic"
 EMAILER_URL = "http://localhost:9001"
 EMAIL_PATH = "/Emailer/email"
+# The names Deployagram records the calls by: DontForget calls the Emailer, namespaced as the Emailer is.
+CALLER = "DontForget"
+EMAILER = "ORG_ctm_01m2zttafctbr81r36aem7z8qw:Emailer"
 SCHEMA_PATH = Path(__file__).resolve().parent.parent / "schemas" / "dont_forget_message.avsc"
 
 BOOK = {"name": "Refactoring", "edition": "1st", "format": "paperback", "authors": ["Fowler Martin", "Beck Kent"]}
